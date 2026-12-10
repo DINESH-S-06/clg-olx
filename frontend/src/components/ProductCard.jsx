@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   Heart,
   MessageCircle,
@@ -12,9 +12,7 @@ import {
   Armchair,
   HelpCircle,
   Clock,
-  Sparkles,
   Flag,
-  ShieldCheck,
 } from 'lucide-react';
 
 const categoryIcons = {
@@ -29,6 +27,7 @@ const conditionColors = {
   'Brand New': { dot: 'bg-emerald-500', text: 'text-emerald-700', bg: 'bg-emerald-50/90' },
   'Like New': { dot: 'bg-sky-500', text: 'text-sky-700', bg: 'bg-sky-50/90' },
   'Gently Used': { dot: 'bg-amber-500', text: 'text-amber-700', bg: 'bg-amber-50/90' },
+  'Heavily Used': { dot: 'bg-slate-400', text: 'text-slate-700', bg: 'bg-slate-50/90' },
   'Fair': { dot: 'bg-slate-400', text: 'text-slate-700', bg: 'bg-slate-50/90' },
 };
 
@@ -68,13 +67,15 @@ export default function ProductCard({
   const CategoryIcon = categoryIcons[category] || ShoppingBag;
   const conditionStyle = conditionColors[condition] || conditionColors['Like New'];
 
+  // Snapshot current time once per mount for pure render calculations
+  const [nowMs] = useState(() => Date.now());
+
   // Time formatting
   const formatTimeAgo = (dateString) => {
     if (!dateString) return 'Today';
     const date = new Date(dateString);
-    const now = new Date();
-    const diffDays = Math.floor((now - date) / (1000 * 60 * 60 * 24));
-    if (diffDays === 0) return 'Today';
+    const diffDays = Math.floor((nowMs - date.getTime()) / (1000 * 60 * 60 * 24));
+    if (diffDays <= 0) return 'Today';
     if (diffDays === 1) return 'Yesterday';
     if (diffDays < 7) return `${diffDays}d ago`;
     return date.toLocaleDateString('en-IN', { month: 'short', day: 'numeric' });

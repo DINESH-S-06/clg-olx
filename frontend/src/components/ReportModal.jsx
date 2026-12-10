@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Flag, X, AlertTriangle, CheckCircle2, ShieldAlert } from 'lucide-react';
+import { Flag, X, AlertTriangle } from 'lucide-react';
 import { reportProduct } from '../api';
 
 const REPORT_REASONS = [

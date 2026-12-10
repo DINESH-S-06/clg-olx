@@ -8,10 +8,7 @@ import {
   Armchair,
   HelpCircle,
   Sparkles,
-  SlidersHorizontal,
   Flame,
-  ArrowUpDown,
-  Check,
 } from 'lucide-react';
 
 const CATEGORIES = [

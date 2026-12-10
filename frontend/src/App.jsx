@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import Navbar from './components/Navbar';
 import CategoryBanner from './components/CategoryBanner';
 import ProductCard from './components/ProductCard';
@@ -14,14 +14,28 @@ import {
   RefreshCw,
   AlertCircle,
   Plus,
-  ArrowRight,
-  Flame,
   Smartphone,
   Heart,
-  SlidersHorizontal,
   CheckCircle2,
   Info,
 } from 'lucide-react';
+
+const matchesLocationFilter = (sellerLocation = '', filter = '') => {
+  if (!filter || filter === 'All Campus') return true;
+  const loc = sellerLocation.toLowerCase();
+  const target = filter.toLowerCase();
+  if (loc.includes(target)) return true;
+  if (target.includes('staff quarters')) {
+    return loc.includes('staff') || loc.includes('dept') || loc.includes('cabin');
+  }
+  if (target.includes('engineering & lab')) {
+    return loc.includes('lab') || loc.includes('dept') || loc.includes('engineering');
+  }
+  if (target.includes('library') || target.includes('study area')) {
+    return loc.includes('library') || loc.includes('student center') || loc.includes('stall');
+  }
+  return false;
+};
 
 export default function App() {
   const [products, setProducts] = useState([]);
@@ -58,12 +72,17 @@ export default function App() {
 
   // Toast notification state
   const [toast, setToast] = useState(null);
+  const toastTimerRef = useRef(null);
 
   const showToast = (message, type = 'success') => {
+    if (toastTimerRef.current) {
+      clearTimeout(toastTimerRef.current);
+    }
     setToast({ message, type });
-    setTimeout(() => {
+    toastTimerRef.current = setTimeout(() => {
       setToast(null);
-    }, 2400);
+      toastTimerRef.current = null;
+    }, 2600);
   };
 
   // Favorites persistence helpers
@@ -172,9 +191,7 @@ export default function App() {
 
       // Filter by location if selected
       if (locationFilter && locationFilter !== 'All Campus') {
-        list = list.filter((p) =>
-          p.seller?.hostelBlock?.toLowerCase().includes(locationFilter.toLowerCase())
-        );
+        list = list.filter((p) => matchesLocationFilter(p.seller?.hostelBlock, locationFilter));
       }
 
       setProducts(list);
@@ -195,10 +212,16 @@ export default function App() {
       });
     } catch (err) {
       console.error('Failed to load products:', err);
+      const isHostedWithoutApiUrl =
+        typeof window !== 'undefined' &&
+        !['localhost', '127.0.0.1'].includes(window.location.hostname) &&
+        !import.meta.env.VITE_API_URL;
       setError(
-        err.response?.data?.message ||
-        err.message ||
-        'Could not connect to backend server. Make sure MongoDB and backend are running.'
+        isHostedWithoutApiUrl
+          ? 'Backend API URL is not configured for this hosted site. Deploy the backend (e.g. on Render) and set VITE_API_URL in GitHub Repository Variables.'
+          : err.response?.data?.message ||
+            err.message ||
+            'Could not connect to backend server. Make sure the backend is running on port 5000.'
       );
     } finally {
       setLoading(false);
@@ -458,7 +481,7 @@ export default function App() {
                       <option value="Brand New">Brand New</option>
                       <option value="Like New">Like New</option>
                       <option value="Gently Used">Gently Used</option>
-                      <option value="Fair">Fair Condition</option>
+                      <option value="Heavily Used">Heavily Used</option>
                     </select>
                   </div>
 
@@ -630,11 +653,14 @@ export default function App() {
         onSelectCategory={(cat) => {
           setCategory(cat);
           setShowFavoritesOnly(false);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
         }}
         onSelectLocation={(loc) => {
           setLocationFilter(loc);
           setShowFavoritesOnly(false);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
         }}
+        onShowInfo={(msg) => showToast(msg, 'info')}
       />
 
       {/* Modals */}
@@ -671,6 +697,7 @@ export default function App() {
       />
 
       <AuthModal
+        key={authRole}
         isOpen={isAuthModalOpen}
         initialRole={authRole}
         onClose={() => setIsAuthModalOpen(false)}

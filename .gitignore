@@ -19,6 +19,7 @@ frontend/dist/
 backend/uploads/*
 !backend/uploads/.gitkeep
 uploads/
+backend/.local-db/
 
 # Logs & temp files
 *.log

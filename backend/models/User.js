@@ -15,7 +15,7 @@ const userSchema = new mongoose.Schema(
       lowercase: true,
       trim: true,
       match: [
-        /^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/,
+        /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/,
         'Please enter a valid email address',
       ],
     },
@@ -62,6 +62,7 @@ const userSchema = new mongoose.Schema(
 // Method to remove password when converting document to JSON
 userSchema.methods.toJSON = function () {
   const user = this.toObject();
+  user.id = user._id;
   delete user.password;
   return user;
 };

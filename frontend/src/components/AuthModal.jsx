@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { X, LogIn, UserPlus, AlertCircle, Loader2, KeyRound, GraduationCap, Store, Building2, CheckCircle2 } from 'lucide-react';
+import React, { useState } from 'react';
+import { X, LogIn, UserPlus, AlertCircle, Loader2, KeyRound, GraduationCap, Store, Building2 } from 'lucide-react';
 import { loginUser, registerUser } from '../api';
 
 const ROLES = [
@@ -61,12 +61,6 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, initialRole 
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-
-  useEffect(() => {
-    if (initialRole) {
-      setSelectedRole(initialRole);
-    }
-  }, [initialRole]);
 
   if (!isOpen) return null;
 
@@ -139,7 +133,7 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, initialRole 
         onAuthSuccess(data.user);
         onClose();
         return;
-      } catch (loginErr) {
+      } catch {
         // If not registered yet, auto-register the demo account
         const regData = await registerUser({
           name: currentRoleConfig.demoName,

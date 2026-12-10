@@ -1,9 +1,9 @@
-const jwt = require('jsonwebtoken');
 const cloudinary = require('cloudinary').v2;
 const { CloudinaryStorage } = require('multer-storage-cloudinary');
 const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
+const auth = require('./middleware/auth');
 
 // Ensure local uploads directory exists
 const uploadsDir = path.join(__dirname, 'uploads');
@@ -64,52 +64,6 @@ const upload = multer({
     fileSize: 5 * 1024 * 1024, // 5MB max file size
   },
 });
-
-// JWT authentication verification middleware
-const auth = (req, res, next) => {
-  try {
-    const authHeader = req.headers.authorization;
-
-    // Check headers for 'Bearer <token>'
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
-      return res.status(401).json({
-        success: false,
-        message: 'Access denied. No token provided or invalid format (Bearer token required).',
-      });
-    }
-
-    const token = authHeader.split(' ')[1];
-    if (!token) {
-      return res.status(401).json({
-        success: false,
-        message: 'Access denied. Token is missing.',
-      });
-    }
-
-    const secret = process.env.JWT_SECRET || 'campus_marketplace_default_secret_key';
-    const decoded = jwt.verify(token, secret);
-
-    // Attach decoded user info to req.user (supporting both .id and ._id)
-    req.user = decoded;
-    if (decoded.id && !decoded._id) {
-      req.user._id = decoded.id;
-    }
-
-    next();
-  } catch (error) {
-    if (error.name === 'TokenExpiredError') {
-      return res.status(401).json({
-        success: false,
-        message: 'Authentication token has expired. Please log in again.',
-      });
-    }
-    return res.status(401).json({
-      success: false,
-      message: 'Invalid authentication token.',
-      error: error.message,
-    });
-  }
-};
 
 // Support both object destructuring and default function export
 auth.auth = auth;

@@ -6,7 +6,6 @@ import {
   Calendar,
   ShieldCheck,
   Heart,
-  Share2,
   Trash2,
   CheckCircle2,
   BookOpen,
@@ -16,11 +15,9 @@ import {
   HelpCircle,
   ShoppingBag,
   GraduationCap,
-  Store,
   Building2,
   Copy,
   Check,
-  Sparkles,
   Flag,
 } from 'lucide-react';
 

@@ -374,6 +374,7 @@ router.delete('/:id', auth, async (req, res) => {
     }
 
     await Product.findByIdAndDelete(req.params.id);
+    await Report.deleteMany({ product: req.params.id });
 
     return res.status(200).json({
       success: true,
@@ -381,6 +382,12 @@ router.delete('/:id', auth, async (req, res) => {
     });
   } catch (error) {
     console.error('Delete product error:', error);
+    if (error.name === 'CastError') {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid product ID format.',
+      });
+    }
     return res.status(500).json({
       success: false,
       message: 'Server error deleting product.',

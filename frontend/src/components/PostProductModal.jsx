@@ -10,8 +10,6 @@ import {
   FlaskConical,
   Armchair,
   HelpCircle,
-  CheckCircle2,
-  Image as ImageIcon,
 } from 'lucide-react';
 import { createProduct } from '../api';
 
@@ -39,6 +37,26 @@ export default function PostProductModal({ isOpen, onClose, onProductCreated, cu
 
   if (!isOpen) return null;
 
+  const resetForm = () => {
+    if (imagePreview && imagePreview.startsWith('blob:')) {
+      URL.revokeObjectURL(imagePreview);
+    }
+    setTitle('');
+    setDescription('');
+    setCategory('Books');
+    setCondition('Gently Used');
+    setPrice('');
+    setImageFile(null);
+    setImageUrl('');
+    setImagePreview('');
+    setError('');
+  };
+
+  const handleClose = () => {
+    resetForm();
+    onClose();
+  };
+
   const handleFileChange = (e) => {
     const file = e.target.files[0];
     if (file) {
@@ -49,6 +67,9 @@ export default function PostProductModal({ isOpen, onClose, onProductCreated, cu
       if (file.size > 5 * 1024 * 1024) {
         setError('File size must be under 5MB.');
         return;
+      }
+      if (imagePreview && imagePreview.startsWith('blob:')) {
+        URL.revokeObjectURL(imagePreview);
       }
       setImageFile(file);
       setImagePreview(URL.createObjectURL(file));
@@ -65,7 +86,7 @@ export default function PostProductModal({ isOpen, onClose, onProductCreated, cu
       return;
     }
 
-    if (!title.trim() || !description.trim() || !price) {
+    if (!title.trim() || !description.trim() || price === '' || price === null || price === undefined) {
       setError('Please fill in all required fields.');
       return;
     }
@@ -100,6 +121,7 @@ export default function PostProductModal({ isOpen, onClose, onProductCreated, cu
         });
       }
 
+      resetForm();
       onProductCreated();
       onClose();
     } catch (err) {
@@ -131,7 +153,7 @@ export default function PostProductModal({ isOpen, onClose, onProductCreated, cu
           </div>
 
           <button
-            onClick={onClose}
+            onClick={handleClose}
             className="p-2 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-full transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
@@ -279,6 +301,9 @@ export default function PostProductModal({ isOpen, onClose, onProductCreated, cu
                     <button
                       type="button"
                       onClick={() => {
+                        if (imagePreview && imagePreview.startsWith('blob:')) {
+                          URL.revokeObjectURL(imagePreview);
+                        }
                         setImageFile(null);
                         setImagePreview('');
                       }}

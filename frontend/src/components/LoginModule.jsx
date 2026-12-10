@@ -187,7 +187,7 @@ export default function LoginModule({ onAuthSuccess, onContinueAsGuest }) {
         localStorage.setItem('campus_user', JSON.stringify(data.user));
         onAuthSuccess(data.user);
         return;
-      } catch (loginErr) {
+      } catch {
         // If demo user does not exist in DB yet, auto-register on the fly
         const regData = await registerUser({
           name: targetRole.demoName,

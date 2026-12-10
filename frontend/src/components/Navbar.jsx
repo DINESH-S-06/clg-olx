@@ -6,11 +6,8 @@ import {
   Plus,
   User,
   LogOut,
-  GraduationCap,
-  Store,
-  Building2,
-  Sparkles,
   Heart,
+  Sparkles,
   X,
 } from 'lucide-react';
 

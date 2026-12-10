@@ -1,12 +1,7 @@
 import React from 'react';
-import {
-  MessageCircle,
-  ShieldCheck,
-  MapPin,
-  Heart,
-} from 'lucide-react';
+import { MessageCircle } from 'lucide-react';
 
-export default function Footer({ onSelectCategory, onSelectLocation }) {
+export default function Footer({ onSelectCategory, onSelectLocation, onShowInfo }) {
   return (
     <footer className="mt-16 bg-[#ebeeef] border-t border-slate-300 text-[#002f34]">
       
@@ -46,10 +41,42 @@ export default function Footer({ onSelectCategory, onSelectLocation }) {
               About Us
             </h4>
             <ul className="space-y-1.5 text-[#406367] font-medium">
-              <li><a href="#" className="hover:text-[#002f34]">About Campus Connect</a></li>
-              <li><a href="#" className="hover:text-[#002f34]">Safety Tips for Students</a></li>
-              <li><a href="#" className="hover:text-[#002f34]">Hostel Handover Guide</a></li>
-              <li><a href="#" className="hover:text-[#002f34]">Community Guidelines</a></li>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => onShowInfo && onShowInfo('Campus Connect connects verified KEC students, faculty, and campus stalls directly.')}
+                  className="hover:text-[#002f34] cursor-pointer text-left"
+                >
+                  About Campus Connect
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => onShowInfo && onShowInfo('Safety Tip: Inspect items in person on campus before paying.')}
+                  className="hover:text-[#002f34] cursor-pointer text-left"
+                >
+                  Safety Tips for Students
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => onShowInfo && onShowInfo('Handover Guide: Meet at well-lit campus hubs like the Main Library or Hostel Common Area.')}
+                  className="hover:text-[#002f34] cursor-pointer text-left"
+                >
+                  Hostel Handover Guide
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => onShowInfo && onShowInfo('Only genuine campus items are allowed. Use the Report button to flag spam or sold ads.')}
+                  className="hover:text-[#002f34] cursor-pointer text-left"
+                >
+                  Community Guidelines
+                </button>
+              </li>
             </ul>
           </div>
 
