@@ -6,6 +6,7 @@ dotenv.config({ path: path.join(__dirname, '.env') });
 
 const User = require('./models/User');
 const Product = require('./models/Product');
+const bcrypt = require('bcryptjs');
 
 async function seed() {
   try {
@@ -13,13 +14,15 @@ async function seed() {
     await mongoose.connect(process.env.MONGO_URI || process.env.MONGODB_URI);
     console.log('Connected to MongoDB!');
 
-    // Find or create a demo student seller
-    let studentUser = await User.findOne({ email: 'student.demo@campus.edu' });
+    const hashedPassword = await bcrypt.hash('password123', 10);
+
+    // Find or create a demo student user (@kongu.edu)
+    let studentUser = await User.findOne({ email: 'student.demo@kongu.edu' });
     if (!studentUser) {
       studentUser = await User.create({
         name: 'Dinesh Karthik',
-        email: 'student.demo@campus.edu',
-        password: 'password123',
+        email: 'student.demo@kongu.edu',
+        password: hashedPassword,
         whatsappNumber: '+919876543210',
         role: 'student',
         hostelBlock: 'Hostel Block B (Boys)',
@@ -29,12 +32,12 @@ async function seed() {
       console.log('Created student user');
     }
 
-    let staffUser = await User.findOne({ email: 'staff.demo@campus.edu' });
+    let staffUser = await User.findOne({ email: 'staff.demo@kongu.edu' });
     if (!staffUser) {
       staffUser = await User.create({
         name: 'Prof. Rajesh Kumar',
-        email: 'staff.demo@campus.edu',
-        password: 'password123',
+        email: 'staff.demo@kongu.edu',
+        password: hashedPassword,
         whatsappNumber: '+919876501234',
         role: 'staff',
         hostelBlock: 'Staff Quarters Q-12',
@@ -44,19 +47,19 @@ async function seed() {
       console.log('Created staff user');
     }
 
-    let sellerUser = await User.findOne({ email: 'seller.demo@campus.edu' });
-    if (!sellerUser) {
-      sellerUser = await User.create({
-        name: 'Campus Book Store & Stationery',
-        email: 'seller.demo@campus.edu',
-        password: 'password123',
-        whatsappNumber: '+919876599887',
-        role: 'seller',
-        hostelBlock: 'Main Library & Study Area',
-        storeName: 'KEC Campus Bookstore',
+    let adminUser = await User.findOne({ email: 'admin.demo@kongu.edu' });
+    if (!adminUser) {
+      adminUser = await User.create({
+        name: 'KEC Campus Moderator',
+        email: 'admin.demo@kongu.edu',
+        password: hashedPassword,
+        whatsappNumber: '+919876543210',
+        role: 'admin',
+        hostelBlock: 'Admin Block - Campus Control',
+        department: 'Student Affairs & Moderation',
         isVerifiedStudent: true,
       });
-      console.log('Created store seller user');
+      console.log('Created admin user');
     }
 
     const sampleProducts = [
@@ -77,7 +80,7 @@ async function seed() {
         condition: 'Gently Used',
         price: 380,
         imageUrl: 'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?auto=format&fit=crop&w=800&q=80',
-        seller: sellerUser._id,
+        seller: studentUser._id,
         isSold: false,
       },
       {

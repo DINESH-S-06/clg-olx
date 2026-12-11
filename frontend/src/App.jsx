@@ -8,6 +8,7 @@ import PostProductModal from './components/PostProductModal';
 import AuthModal from './components/AuthModal';
 import LoginModule from './components/LoginModule';
 import ReportModal from './components/ReportModal';
+import AdminModal from './components/AdminModal';
 import { fetchProducts, markProductSold, deleteProduct, getMe } from './api';
 import {
   ShoppingBag,
@@ -119,6 +120,7 @@ export default function App() {
   const [reportingProduct, setReportingProduct] = useState(null);
   const [isSellModalOpen, setIsSellModalOpen] = useState(false);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const [isAdminModalOpen, setIsAdminModalOpen] = useState(false);
   const [authRole, setAuthRole] = useState('student');
 
   const handleOpenAuth = (role = 'student') => {
@@ -128,7 +130,7 @@ export default function App() {
 
   const handleOpenSell = () => {
     if (!currentUser) {
-      showToast('Please sign in as a student, faculty or seller to post an ad', 'info');
+      showToast('Please sign in with your @kongu.edu Student or Faculty account to post an ad', 'info');
       setShowLoginGateway(true);
       return;
     }
@@ -353,6 +355,7 @@ export default function App() {
         currentUser={currentUser}
         onOpenSellModal={handleOpenSell}
         onOpenAuthModal={() => setShowLoginGateway(true)}
+        onOpenAdminModal={() => setIsAdminModalOpen(true)}
         onLogout={handleLogout}
         search={search}
         setSearch={(val) => {
@@ -661,6 +664,7 @@ export default function App() {
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }}
         onShowInfo={(msg) => showToast(msg, 'info')}
+        onOpenAdmin={() => setIsAdminModalOpen(true)}
       />
 
       {/* Modals */}
@@ -693,7 +697,19 @@ export default function App() {
         onClose={() => setIsSellModalOpen(false)}
         onProductCreated={loadProducts}
         currentUser={currentUser}
-        onOpenAuth={() => handleOpenAuth('seller')}
+        onOpenAuth={() => handleOpenAuth('student')}
+      />
+
+      <AdminModal
+        isOpen={isAdminModalOpen}
+        onClose={() => setIsAdminModalOpen(false)}
+        currentUser={currentUser}
+        onAdminAuthSuccess={(adminUser) => {
+          setCurrentUser(adminUser);
+          loadProducts();
+        }}
+        onProductsChanged={loadProducts}
+        onShowToast={showToast}
       />
 
       <AuthModal

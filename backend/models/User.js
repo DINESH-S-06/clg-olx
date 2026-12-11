@@ -31,7 +31,7 @@ const userSchema = new mongoose.Schema(
     },
     role: {
       type: String,
-      enum: ['student', 'seller', 'staff'],
+      enum: ['student', 'staff', 'admin', 'seller'],
       default: 'student',
     },
     hostelBlock: {

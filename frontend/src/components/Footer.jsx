@@ -1,7 +1,7 @@
 import React from 'react';
 import { MessageCircle } from 'lucide-react';
 
-export default function Footer({ onSelectCategory, onSelectLocation, onShowInfo }) {
+export default function Footer({ onSelectCategory, onSelectLocation, onShowInfo, onOpenAdmin }) {
   return (
     <footer className="mt-16 bg-[#ebeeef] border-t border-slate-300 text-[#002f34]">
       
@@ -86,10 +86,18 @@ export default function Footer({ onSelectCategory, onSelectLocation, onShowInfo 
               Portals
             </h4>
             <ul className="space-y-1.5 text-[#406367] font-medium">
-              <li><span className="text-[#002f34] font-bold">🎓 Student Login</span></li>
-              <li><span className="text-[#002f34] font-bold">🏷️ Seller Center</span></li>
-              <li><span className="text-[#002f34] font-bold">🏛️ Staff / Faculty</span></li>
-              <li><span className="text-[#002f34] font-bold">⚡ Zero Commission</span></li>
+              <li><span className="text-[#002f34] font-bold">🎓 Student Portal</span></li>
+              <li><span className="text-[#002f34] font-bold">🏛️ Faculty / Staff</span></li>
+              <li><span className="text-[#002f34] font-bold">📧 @kongu.edu Verified</span></li>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => onOpenAdmin && onOpenAdmin()}
+                  className="text-[#002f34] font-bold hover:underline cursor-pointer text-left"
+                >
+                  🛡️ Campus Admin Panel
+                </button>
+              </li>
             </ul>
           </div>
 

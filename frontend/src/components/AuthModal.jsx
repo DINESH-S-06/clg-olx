@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, LogIn, UserPlus, AlertCircle, Loader2, KeyRound, GraduationCap, Store, Building2 } from 'lucide-react';
+import { X, LogIn, UserPlus, AlertCircle, Loader2, KeyRound, GraduationCap, Building2 } from 'lucide-react';
 import { loginUser, registerUser } from '../api';
 
 const ROLES = [
@@ -8,26 +8,13 @@ const ROLES = [
     title: 'Student Portal',
     badge: 'Student',
     icon: GraduationCap,
-    desc: 'For college students to buy & sell peer-to-peer',
+    desc: 'For KEC students to buy & sell used study items peer-to-peer',
     color: 'emerald',
     activeTabClass: 'border-emerald-600 text-emerald-700 bg-emerald-50/50',
     btnClass: 'bg-emerald-600 hover:bg-emerald-700 shadow-emerald-600/20',
-    demoEmail: 'student.demo@campus.edu',
+    demoEmail: 'student.demo@kongu.edu',
     demoName: 'Dinesh (Student)',
     demoLocation: 'Block B - Room 204',
-  },
-  {
-    id: 'seller',
-    title: 'Seller Center',
-    badge: 'Campus Seller',
-    icon: Store,
-    desc: 'For student entrepreneurs & campus shop owners',
-    color: 'indigo',
-    activeTabClass: 'border-indigo-600 text-indigo-700 bg-indigo-50/50',
-    btnClass: 'bg-indigo-600 hover:bg-indigo-700 shadow-indigo-600/20',
-    demoEmail: 'seller.demo@campus.edu',
-    demoName: 'Campus Book Store & Stationery',
-    demoLocation: 'KEC Student Center Stall 4',
   },
   {
     id: 'staff',
@@ -38,14 +25,16 @@ const ROLES = [
     color: 'amber',
     activeTabClass: 'border-amber-600 text-amber-700 bg-amber-50/50',
     btnClass: 'bg-amber-600 hover:bg-amber-700 shadow-amber-600/20',
-    demoEmail: 'staff.demo@campus.edu',
+    demoEmail: 'staff.demo@kongu.edu',
     demoName: 'Prof. Rajesh Kumar (Faculty)',
     demoLocation: 'Computer Science Dept - Cabin 108',
   },
 ];
 
 export default function AuthModal({ isOpen, onClose, onAuthSuccess, initialRole = 'student' }) {
-  const [selectedRole, setSelectedRole] = useState(initialRole);
+  const [selectedRole, setSelectedRole] = useState(
+    initialRole === 'staff' ? 'staff' : 'student'
+  );
   const [isLogin, setIsLogin] = useState(true);
 
   // Common fields
@@ -56,7 +45,6 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, initialRole 
 
   // Role-specific fields
   const [hostelBlock, setHostelBlock] = useState('Block A - Room 101');
-  const [storeName, setStoreName] = useState('');
   const [department, setDepartment] = useState('Computer Science & Engineering');
 
   const [loading, setLoading] = useState(false);
@@ -69,13 +57,23 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, initialRole 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
+    const normalizedEmail = email.toLowerCase().trim();
+
+    if (!isLogin) {
+      const domain = normalizedEmail.split('@')[1];
+      if (domain !== 'kongu.edu') {
+        setError('Only official @kongu.edu email addresses are accepted for registration.');
+        return;
+      }
+    }
+
     setLoading(true);
 
     try {
       if (isLogin) {
         // Log in verifying role portal
         const data = await loginUser({
-          email: email.trim(),
+          email: normalizedEmail,
           password,
           role: selectedRole,
         });
@@ -87,13 +85,12 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, initialRole 
         // Register new user with selected role
         const payload = {
           name: name.trim(),
-          email: email.trim(),
+          email: normalizedEmail,
           password,
           whatsappNumber: whatsappNumber.trim(),
           role: selectedRole,
-          hostelBlock: selectedRole === 'student' ? hostelBlock.trim() : (storeName || department || 'Campus'),
+          hostelBlock: selectedRole === 'student' ? hostelBlock.trim() : `${department.trim()} Dept`,
           department: selectedRole === 'staff' ? department.trim() : '',
-          storeName: selectedRole === 'seller' ? storeName.trim() : '',
         };
 
         const data = await registerUser(payload);
@@ -143,7 +140,6 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, initialRole 
           role: selectedRole,
           hostelBlock: currentRoleConfig.demoLocation,
           department: selectedRole === 'staff' ? 'Computer Science & Engineering' : '',
-          storeName: selectedRole === 'seller' ? 'Campus Bookstore & Tech' : '',
         });
         localStorage.setItem('campus_token', regData.token);
         localStorage.setItem('campus_user', JSON.stringify(regData.user));
@@ -178,7 +174,7 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, initialRole 
             </button>
           </div>
 
-          <div className="grid grid-cols-3 gap-1.5">
+          <div className="grid grid-cols-2 gap-1.5">
             {ROLES.map((role) => {
               const Icon = role.icon;
               const isSelected = selectedRole === role.id;
@@ -198,7 +194,7 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, initialRole 
                 >
                   <Icon className={`w-4 h-4 mb-1 ${
                     isSelected
-                      ? role.id === 'student' ? 'text-emerald-600' : role.id === 'seller' ? 'text-indigo-600' : 'text-amber-600'
+                      ? role.id === 'student' ? 'text-emerald-600' : 'text-amber-600'
                       : 'text-slate-400'
                   }`} />
                   <span>{role.badge}</span>
@@ -210,11 +206,11 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, initialRole 
 
         {/* Portal Header Banner */}
         <div className={`px-6 py-3.5 border-b border-slate-100 flex items-center justify-between ${
-          selectedRole === 'student' ? 'bg-emerald-50/60' : selectedRole === 'seller' ? 'bg-indigo-50/60' : 'bg-amber-50/60'
+          selectedRole === 'student' ? 'bg-emerald-50/60' : 'bg-amber-50/60'
         }`}>
           <div className="flex items-center gap-2.5">
             <div className={`w-8 h-8 rounded-xl flex items-center justify-center ${
-              selectedRole === 'student' ? 'bg-emerald-100 text-emerald-700' : selectedRole === 'seller' ? 'bg-indigo-100 text-indigo-700' : 'bg-amber-100 text-amber-700'
+              selectedRole === 'student' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'
             }`}>
               <RoleIcon className="w-4 h-4" />
             </div>
@@ -266,13 +262,13 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, initialRole 
           {!isLogin && (
             <div>
               <label className="block text-xs font-bold text-slate-700 mb-1">
-                {selectedRole === 'staff' ? 'Faculty / Staff Name' : selectedRole === 'seller' ? 'Seller / Contact Name' : 'Student Full Name'} <span className="text-red-500">*</span>
+                {selectedRole === 'staff' ? 'Faculty / Staff Name' : 'Student Full Name'} <span className="text-red-500">*</span>
               </label>
               <input
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder={selectedRole === 'staff' ? 'Dr. Ramesh Kumar' : selectedRole === 'seller' ? 'Campus Book Store (Rajesh)' : 'Farzana'}
+                placeholder={selectedRole === 'staff' ? 'Dr. Ramesh Kumar' : 'Dinesh Kumar'}
                 className="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none"
                 required
               />
@@ -281,13 +277,13 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, initialRole 
 
           <div>
             <label className="block text-xs font-bold text-slate-700 mb-1">
-              {selectedRole === 'staff' ? 'Official Staff / College Email' : selectedRole === 'seller' ? 'Seller / Business Email' : 'College Email'} <span className="text-red-500">*</span>
+              {selectedRole === 'staff' ? 'Official Staff Email (@kongu.edu)' : 'KEC Student Email (@kongu.edu)'} <span className="text-red-500">*</span>
             </label>
             <input
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder={selectedRole === 'staff' ? 'faculty@college.edu' : selectedRole === 'seller' ? 'seller@college.edu' : 'student@college.edu'}
+              placeholder={selectedRole === 'staff' ? 'faculty@kongu.edu' : 'student@kongu.edu'}
               className="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none"
               required
             />
@@ -336,36 +332,6 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, initialRole 
                     placeholder="e.g. Block A - Room 101"
                     className="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none"
                   />
-                </div>
-              )}
-
-              {/* Seller specific: Store Name & Location */}
-              {selectedRole === 'seller' && (
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1">
-                      Store / Business Name
-                    </label>
-                    <input
-                      type="text"
-                      value={storeName}
-                      onChange={(e) => setStoreName(e.target.value)}
-                      placeholder="e.g. KEC Stationary"
-                      className="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1">
-                      Campus Stall / Room
-                    </label>
-                    <input
-                      type="text"
-                      value={hostelBlock}
-                      onChange={(e) => setHostelBlock(e.target.value)}
-                      placeholder="e.g. Canteen Stall 2"
-                      className="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none"
-                    />
-                  </div>
                 </div>
               )}
 

@@ -70,4 +70,24 @@ export const getMe = async () => {
   return response.data;
 };
 
+export const fetchAdminDashboard = async () => {
+  const response = await api.get('/admin/dashboard');
+  return response.data;
+};
+
+export const updateReportStatus = async (id, status) => {
+  const response = await api.patch(`/admin/reports/${id}`, { status });
+  return response.data;
+};
+
+export const adminDeleteProduct = async (id) => {
+  const response = await api.delete(`/admin/products/${id}`);
+  return response.data;
+};
+
+export const adminToggleUserVerify = async (id) => {
+  const response = await api.patch(`/admin/users/${id}/verify`);
+  return response.data;
+};
+
 export default api;

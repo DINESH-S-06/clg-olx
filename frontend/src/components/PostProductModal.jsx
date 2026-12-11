@@ -169,7 +169,7 @@ export default function PostProductModal({ isOpen, onClose, onProductCreated, cu
             <div>
               <h3 className="font-extrabold text-slate-900 text-base">Login Required</h3>
               <p className="text-xs text-slate-500 max-w-xs mx-auto mt-1 leading-relaxed">
-                Please log in with your Student, Seller, or Staff account to list products.
+                Please log in with your verified @kongu.edu Student or Faculty / Staff account to list personal study items.
               </p>
             </div>
             <button
@@ -344,6 +344,15 @@ export default function PostProductModal({ isOpen, onClose, onProductCreated, cu
                 className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 focus:bg-white rounded-xl text-xs focus:ring-4 focus:ring-emerald-500/15 focus:border-emerald-500 outline-none transition-all resize-none"
                 required
               />
+            </div>
+
+            {/* Campus Selling Policy Notice */}
+            <div className="p-3 bg-amber-50/70 border border-amber-200/80 rounded-xl text-[11px] text-amber-900 space-y-1">
+              <p className="font-extrabold">Campus Selling Restrictions:</p>
+              <ul className="list-disc pl-4 space-y-0.5 font-medium text-amber-800">
+                <li>Only personal used academic, lab, or hostel items are permitted (no commercial shops or bulk resale).</li>
+                <li>Restricted items (alcohol, tobacco/vapes, weapons, drugs, leaked exam papers) are automatically blocked.</li>
+              </ul>
             </div>
 
             {/* Submit */}

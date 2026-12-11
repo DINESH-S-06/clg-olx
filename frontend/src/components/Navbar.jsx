@@ -8,6 +8,7 @@ import {
   LogOut,
   Heart,
   Sparkles,
+  ShieldCheck,
   X,
 } from 'lucide-react';
 
@@ -15,6 +16,7 @@ export default function Navbar({
   currentUser,
   onOpenSellModal,
   onOpenAuthModal,
+  onOpenAdminModal,
   onLogout,
   search,
   setSearch,
@@ -220,7 +222,7 @@ export default function Navbar({
                   className="flex items-center gap-2 px-2.5 py-1.5 rounded-xl hover:bg-slate-100 transition-colors cursor-pointer border border-slate-200 bg-white shadow-2xs"
                 >
                   <div className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs uppercase shadow-xs ${
-                    currentUser.role === 'staff' ? 'bg-amber-600 text-white' : currentUser.role === 'seller' ? 'bg-indigo-600 text-white' : 'bg-emerald-600 text-white'
+                    currentUser.role === 'admin' ? 'bg-rose-600 text-white' : currentUser.role === 'staff' ? 'bg-amber-600 text-white' : 'bg-emerald-600 text-white'
                   }`}>
                     {currentUser.name ? currentUser.name.charAt(0) : 'U'}
                   </div>
@@ -229,7 +231,7 @@ export default function Navbar({
                       {currentUser.name}
                     </span>
                     <span className="text-[10px] font-black uppercase tracking-wider text-teal-700">
-                      {currentUser.role === 'staff' ? '🏛️ Faculty' : currentUser.role === 'seller' ? '🏷️ Seller' : '🎓 Student'}
+                      {currentUser.role === 'admin' ? '🛡️ Admin' : currentUser.role === 'staff' ? '🏛️ Faculty' : '🎓 Student'}
                     </span>
                   </div>
                   <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
@@ -240,9 +242,9 @@ export default function Navbar({
                     <div className="px-4 py-2.5 border-b border-slate-100 bg-slate-50/60 rounded-t-xl">
                       <p className="text-xs font-black text-[#002f34] truncate">{currentUser.name}</p>
                       <p className="text-[10px] text-teal-800 font-bold uppercase tracking-wider mt-0.5 flex items-center gap-1">
-                        <span>{currentUser.role === 'staff' ? '🏛️ Faculty / Staff' : currentUser.role === 'seller' ? '🏷️ Campus Seller' : '🎓 Student'}</span>
+                        <span>{currentUser.role === 'admin' ? '🛡️ Campus Admin' : currentUser.role === 'staff' ? '🏛️ Faculty / Staff' : '🎓 Student'}</span>
                         {currentUser.isVerifiedStudent && (
-                          <span className="inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded-full text-[9px] font-black bg-sky-50 text-sky-700 border border-sky-200" title="College Email Verified Student">
+                          <span className="inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded-full text-[9px] font-black bg-sky-50 text-sky-700 border border-sky-200" title="Official @kongu.edu Verified">
                             Verified 🛡️
                           </span>
                         )}
@@ -273,6 +275,19 @@ export default function Navbar({
                       <User className="w-4 h-4 text-slate-500" />
                       <span>Switch Role / Portal</span>
                     </button>
+
+                    {currentUser.role === 'admin' && onOpenAdminModal && (
+                      <button
+                        onClick={() => {
+                          setRoleMenuOpen(false);
+                          onOpenAdminModal();
+                        }}
+                        className="w-full text-left px-4 py-2 text-xs font-bold text-rose-700 hover:bg-rose-50 flex items-center gap-2 cursor-pointer"
+                      >
+                        <ShieldCheck className="w-4 h-4 text-rose-600" />
+                        <span>Open Admin Console</span>
+                      </button>
+                    )}
 
                     <button
                       onClick={() => {

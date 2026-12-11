@@ -2,7 +2,54 @@ const express = require('express');
 const router = express.Router();
 const Product = require('../models/Product');
 const Report = require('../models/Report');
+const User = require('../models/User');
 const { auth, upload } = require('../middleware');
+
+// Campus Marketplace Selling Restrictions: prohibited keywords (word-boundary matched)
+const PROHIBITED_TERMS = [
+  'alcohol',
+  'beer',
+  'wine',
+  'liquor',
+  'vodka',
+  'whiskey',
+  'rum',
+  'cigarette',
+  'cigarettes',
+  'vape',
+  'e-cigarette',
+  'tobacco',
+  'smoking',
+  'weed',
+  'ganja',
+  'marijuana',
+  'drugs',
+  'narcotic',
+  'weapon',
+  'knife',
+  'gun',
+  'firecracker',
+  'firecrackers',
+  'explosive',
+  'leaked paper',
+  'question paper',
+  'exam paper',
+  'fake id',
+  'wholesale',
+  'commercial bulk',
+];
+
+const findProhibitedTerm = (text = '') => {
+  const normalized = String(text);
+  for (const term of PROHIBITED_TERMS) {
+    const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const regex = new RegExp(`\\b${escaped}\\b`, 'i');
+    if (regex.test(normalized)) {
+      return term;
+    }
+  }
+  return null;
+};
 
 // @route   GET /api/products
 // @desc    Get all products with search, category, condition, price, and status filters
@@ -171,15 +218,45 @@ router.post('/', auth, upload.single('image'), async (req, res) => {
     }
 
     const numericPrice = Number(price);
-    if (isNaN(numericPrice) || numericPrice < 0) {
+    if (isNaN(numericPrice) || numericPrice < 0 || numericPrice > 500000) {
       return res.status(400).json({
         success: false,
-        message: 'Price must be a valid non-negative number.',
+        message: 'Campus Policy: Price must be between ₹0 and ₹5,00,000 for personal student/faculty listings.',
       });
     }
 
     // Seller is the authenticated user's ID
     const sellerId = (req.user && (req.user.id || req.user._id))?.toString();
+    const sellerUser = await User.findById(sellerId);
+    if (!sellerUser) {
+      return res.status(401).json({
+        success: false,
+        message: 'User account not found. Please sign in again.',
+      });
+    }
+
+    if (sellerUser.role === 'seller') {
+      return res.status(403).json({
+        success: false,
+        message: 'Campus Policy: Commercial seller accounts are not permitted. Only verified @kongu.edu students and faculty may list personal used items.',
+      });
+    }
+
+    if (sellerUser.isVerifiedStudent === false) {
+      return res.status(403).json({
+        success: false,
+        message: 'Account verification suspended by Campus Admin. Contact campus moderator to restore listing access.',
+      });
+    }
+
+    // Prohibited item keyword check across title and description
+    const blockedKeyword = findProhibitedTerm(`${title} ${description}`);
+    if (blockedKeyword) {
+      return res.status(400).json({
+        success: false,
+        message: `Campus Selling Restriction: "${blockedKeyword}" violates campus marketplace policy. Prohibited, illegal, commercial bulk, or exam-malpractice items cannot be listed.`,
+      });
+    }
 
     const product = new Product({
       title: title.trim(),

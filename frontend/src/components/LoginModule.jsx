@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import {
   GraduationCap,
-  Store,
   Building2,
   CheckCircle2,
   Lock,
@@ -25,8 +24,8 @@ const ROLES = [
     title: 'Student Portal',
     badge: 'Student',
     icon: GraduationCap,
-    desc: 'For KEC students to buy & sell notes, gadgets, hostel gear & cycles peer-to-peer.',
-    tag: 'Hostel & Room Verified',
+    desc: 'For KEC students to buy & sell used textbooks, gadgets, hostel gear & cycles peer-to-peer.',
+    tag: 'Verified @kongu.edu Student',
     theme: {
       color: 'emerald',
       activeBorder: 'border-emerald-500 ring-2 ring-emerald-500/20 bg-emerald-50/50',
@@ -34,7 +33,7 @@ const ROLES = [
       btnBg: 'bg-emerald-600 hover:bg-emerald-700 shadow-emerald-600/25',
       iconBg: 'bg-emerald-500',
     },
-    demoEmail: 'student.demo@campus.edu',
+    demoEmail: 'student.demo@kongu.edu',
     demoName: 'Dinesh (Student)',
     demoLocation: 'Hostel Block B - Room 204',
   },
@@ -44,7 +43,7 @@ const ROLES = [
     badge: 'Faculty & Staff',
     icon: Building2,
     desc: 'For college professors, department heads, lab instructors & campus staff.',
-    tag: 'Official Department Verified',
+    tag: 'Verified @kongu.edu Faculty',
     theme: {
       color: 'amber',
       activeBorder: 'border-amber-500 ring-2 ring-amber-500/20 bg-amber-50/50',
@@ -52,27 +51,9 @@ const ROLES = [
       btnBg: 'bg-amber-600 hover:bg-amber-700 shadow-amber-600/25',
       iconBg: 'bg-amber-500',
     },
-    demoEmail: 'staff.demo@campus.edu',
+    demoEmail: 'staff.demo@kongu.edu',
     demoName: 'Prof. Rajesh Kumar (Faculty)',
     demoLocation: 'Computer Science & Engg Cabin 108',
-  },
-  {
-    id: 'seller',
-    title: 'Campus Seller / Store',
-    badge: 'Merchant / Stall',
-    icon: Store,
-    desc: 'For student entrepreneurs, stationery stall owners, tech repairs & club merchandise.',
-    tag: 'Campus Merchant Verified',
-    theme: {
-      color: 'indigo',
-      activeBorder: 'border-indigo-500 ring-2 ring-indigo-500/20 bg-indigo-50/50',
-      badgeBg: 'bg-indigo-100 text-indigo-800',
-      btnBg: 'bg-indigo-600 hover:bg-indigo-700 shadow-indigo-600/25',
-      iconBg: 'bg-indigo-500',
-    },
-    demoEmail: 'seller.demo@campus.edu',
-    demoName: 'Campus Book Store & Stationery',
-    demoLocation: 'KEC Student Center Stall 4',
   },
 ];
 
@@ -110,7 +91,6 @@ export default function LoginModule({ onAuthSuccess, onContinueAsGuest }) {
   const [whatsappNumber, setWhatsappNumber] = useState('');
   const [hostelBlock, setHostelBlock] = useState('Hostel Block B (Boys)');
   const [department, setDepartment] = useState('Computer Science & Engineering');
-  const [storeName, setStoreName] = useState('Campus Stationery Stall 4');
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -122,12 +102,22 @@ export default function LoginModule({ onAuthSuccess, onContinueAsGuest }) {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
+    const normalizedEmail = email.toLowerCase().trim();
+
+    if (!isLogin) {
+      const emailDomain = normalizedEmail.split('@')[1];
+      if (emailDomain !== 'kongu.edu') {
+        setError('Only official @kongu.edu college email addresses are allowed to register.');
+        return;
+      }
+    }
+
     setLoading(true);
 
     try {
       if (isLogin) {
         const data = await loginUser({
-          email: email.trim(),
+          email: normalizedEmail,
           password,
           role: selectedRole,
         });
@@ -137,18 +127,15 @@ export default function LoginModule({ onAuthSuccess, onContinueAsGuest }) {
       } else {
         const payload = {
           name: name.trim(),
-          email: email.trim(),
+          email: normalizedEmail,
           password,
           whatsappNumber: whatsappNumber.trim(),
           role: selectedRole,
           hostelBlock:
             selectedRole === 'student'
               ? hostelBlock.trim()
-              : selectedRole === 'staff'
-              ? `${department.trim()} Dept`
-              : storeName.trim() || 'Campus Seller',
+              : `${department.trim()} Dept`,
           department: selectedRole === 'staff' ? department.trim() : '',
-          storeName: selectedRole === 'seller' ? storeName.trim() : '',
         };
 
         const data = await registerUser(payload);
@@ -197,7 +184,6 @@ export default function LoginModule({ onAuthSuccess, onContinueAsGuest }) {
           role: roleId,
           hostelBlock: targetRole.demoLocation,
           department: roleId === 'staff' ? 'Computer Science & Engineering' : '',
-          storeName: roleId === 'seller' ? 'Campus Stationery Stall 4' : '',
         });
         localStorage.setItem('campus_token', regData.token);
         localStorage.setItem('campus_user', JSON.stringify(regData.user));
@@ -278,12 +264,12 @@ export default function LoginModule({ onAuthSuccess, onContinueAsGuest }) {
             Sign In to Campus Connect
           </h1>
           <p className="text-xs sm:text-sm text-slate-300 font-medium">
-            Please select whether you are a <span className="text-emerald-400 font-bold">Student</span>, <span className="text-amber-400 font-bold">Faculty / Staff</span>, or <span className="text-indigo-400 font-bold">Campus Seller</span> to enter your personalized dashboard.
+            Please select whether you are a <span className="text-emerald-400 font-bold">Student</span> or <span className="text-amber-400 font-bold">Faculty / Staff</span> member with your verified <span className="text-[#23e5db] font-bold">@kongu.edu</span> email.
           </p>
         </div>
 
         {/* Step 1: Role Selection Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-3xl mx-auto mb-8">
           {ROLES.map((role) => {
             const Icon = role.icon;
             const isSelected = selectedRole === role.id;
@@ -497,29 +483,13 @@ export default function LoginModule({ onAuthSuccess, onContinueAsGuest }) {
                     </select>
                   </div>
                 )}
-
-                {selectedRole === 'seller' && (
-                  <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1">
-                      Store Name / Business Title
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={storeName}
-                      onChange={(e) => setStoreName(e.target.value)}
-                      placeholder="e.g. KEC Stationery & Book Stall"
-                      className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-medium text-slate-900 outline-none focus:border-[#002f34] focus:bg-white transition-all"
-                    />
-                  </div>
-                )}
               </>
             )}
 
             {/* Email Field */}
             <div>
               <label className="block text-xs font-bold text-slate-700 mb-1">
-                College Email Address
+                Official KEC Email Address (@kongu.edu)
               </label>
               <div className="relative">
                 <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -535,7 +505,7 @@ export default function LoginModule({ onAuthSuccess, onContinueAsGuest }) {
               {!isLogin && (
                 <p className="text-[11px] text-teal-700 font-semibold mt-1.5 flex items-center gap-1.5">
                   <ShieldCheck className="w-3.5 h-3.5 text-teal-600 shrink-0" />
-                  <span>College email required (e.g. @student.college.edu, @campus.edu) for Verified Student badge.</span>
+                  <span>Only official @kongu.edu emails are accepted for Verified Student / Faculty access.</span>
                 </p>
               )}
             </div>
@@ -601,35 +571,25 @@ export default function LoginModule({ onAuthSuccess, onContinueAsGuest }) {
             <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
               ⚡ Instant 1-Click Demo Login:
             </span>
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-2 gap-2.5">
               <button
                 type="button"
                 onClick={() => handleQuickDemoLogin('student')}
                 disabled={loading}
-                className="py-2 px-2.5 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-[11px] font-bold transition-all cursor-pointer flex items-center justify-center gap-1 shadow-2xs"
+                className="py-2.5 px-3 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 shadow-2xs"
               >
-                <GraduationCap className="w-3.5 h-3.5 text-emerald-600" />
-                <span>Student</span>
+                <GraduationCap className="w-4 h-4 text-emerald-600" />
+                <span>Student (@kongu.edu)</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => handleQuickDemoLogin('staff')}
                 disabled={loading}
-                className="py-2 px-2.5 rounded-xl border border-amber-200 bg-amber-50 hover:bg-amber-100 text-amber-800 text-[11px] font-bold transition-all cursor-pointer flex items-center justify-center gap-1 shadow-2xs"
+                className="py-2.5 px-3 rounded-xl border border-amber-200 bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 shadow-2xs"
               >
-                <Building2 className="w-3.5 h-3.5 text-amber-600" />
-                <span>Faculty</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => handleQuickDemoLogin('seller')}
-                disabled={loading}
-                className="py-2 px-2.5 rounded-xl border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-[11px] font-bold transition-all cursor-pointer flex items-center justify-center gap-1 shadow-2xs"
-              >
-                <Store className="w-3.5 h-3.5 text-indigo-600" />
-                <span>Seller</span>
+                <Building2 className="w-4 h-4 text-amber-600" />
+                <span>Faculty (@kongu.edu)</span>
               </button>
             </div>
           </div>

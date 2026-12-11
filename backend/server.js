@@ -28,6 +28,7 @@ app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 // Import Routes
 const authRoutes = require('./routes/auth');
 const productRoutes = require('./routes/products');
+const adminRoutes = require('./routes/admin');
 
 // Middleware to check database connectivity for /api routes (except /api/health)
 app.use('/api', (req, res, next) => {
@@ -45,6 +46,7 @@ app.use('/api', (req, res, next) => {
 // Mount Routes
 app.use('/api/auth', authRoutes);
 app.use('/api/products', productRoutes);
+app.use('/api/admin', adminRoutes);
 
 // Root / Welcome Endpoint
 app.get('/', (req, res) => {
@@ -162,7 +164,7 @@ const seedFallbackDataIfEmpty = async () => {
 
   const stu = await User.create({
     name: 'Dinesh (Student)',
-    email: 'student.demo@campus.edu',
+    email: 'student.demo@kongu.edu',
     password: hash,
     whatsappNumber: '+919876543210',
     role: 'student',
@@ -172,7 +174,7 @@ const seedFallbackDataIfEmpty = async () => {
 
   const stf = await User.create({
     name: 'Prof. Rajesh Kumar (Faculty)',
-    email: 'staff.demo@campus.edu',
+    email: 'staff.demo@kongu.edu',
     password: hash,
     whatsappNumber: '+919876543210',
     role: 'staff',
@@ -181,14 +183,14 @@ const seedFallbackDataIfEmpty = async () => {
     isVerifiedStudent: true,
   });
 
-  const sel = await User.create({
-    name: 'Campus Book Store & Stationery',
-    email: 'seller.demo@campus.edu',
+  await User.create({
+    name: 'KEC Campus Moderator',
+    email: 'admin.demo@kongu.edu',
     password: hash,
     whatsappNumber: '+919876543210',
-    role: 'seller',
-    storeName: 'KEC Stationery Stall 4',
-    hostelBlock: 'KEC Student Center Stall 4',
+    role: 'admin',
+    department: 'Student Affairs & Moderation',
+    hostelBlock: 'Admin Block - Campus Control',
     isVerifiedStudent: true,
   });
 
@@ -227,7 +229,7 @@ const seedFallbackDataIfEmpty = async () => {
       condition: 'Gently Used',
       price: 1200,
       imageUrl: 'https://images.unsplash.com/photo-1518455027359-f3f8164ba6bd?auto=format&fit=crop&w=600&q=80',
-      seller: sel._id,
+      seller: stu._id,
     },
     {
       title: 'Hero Sprint 26T Mountain Cycle (Single Speed)',
@@ -273,6 +275,31 @@ const startEmbeddedMongoFallback = async () => {
   await seedFallbackDataIfEmpty();
 };
 
+// Ensure default campus admin/moderator account exists for moderation dashboard
+const ensureDefaultAdminUser = async () => {
+  try {
+    const User = require('./models/User');
+    const existingAdmin = await User.findOne({ email: 'admin.demo@kongu.edu' });
+    if (!existingAdmin) {
+      const bcrypt = require('bcryptjs');
+      const hash = await bcrypt.hash('password123', 10);
+      await User.create({
+        name: 'KEC Campus Moderator',
+        email: 'admin.demo@kongu.edu',
+        password: hash,
+        whatsappNumber: '+919876543210',
+        role: 'admin',
+        department: 'Student Affairs & Moderation',
+        hostelBlock: 'Admin Block - Campus Control',
+        isVerifiedStudent: true,
+      });
+      console.log('🛡️  Initialized default Campus Admin account (admin.demo@kongu.edu).');
+    }
+  } catch (err) {
+    console.warn('Admin account check warning:', err.message);
+  }
+};
+
 // Connect to MongoDB with automatic fallback
 const connectAndStart = async () => {
   console.log('Connecting to MongoDB...');
@@ -280,12 +307,14 @@ const connectAndStart = async () => {
     await mongoose.connect(MONGO_URI, { serverSelectionTimeoutMS: 6000 });
     activeDbMode = MONGO_URI.includes('mongodb+srv') ? 'atlas' : 'mongodb';
     console.log('✅ Successfully connected to primary MongoDB database.');
+    await ensureDefaultAdminUser();
     startServer(DEFAULT_PORT);
   } catch (err) {
     console.warn('\n⚠️  Primary MongoDB Connection Notice:', err.message);
     console.log('🔄 Activating persistent local MongoDB fallback...');
     try {
       await startEmbeddedMongoFallback();
+      await ensureDefaultAdminUser();
       startServer(DEFAULT_PORT);
     } catch (fallbackErr) {
       console.error('❌ Fallback failed:', fallbackErr);

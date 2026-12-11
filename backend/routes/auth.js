@@ -5,14 +5,8 @@ const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 const auth = require('../middleware/auth');
 
-// Authorized college domains helper
-const DEFAULT_ALLOWED_DOMAINS = [
-  'student.college.edu',
-  'college.edu',
-  'campus.edu',
-  'kongu.edu',
-  'kongu.ac.in',
-];
+// Authorized college domain helper (strictly @kongu.edu by default)
+const DEFAULT_ALLOWED_DOMAINS = ['kongu.edu'];
 
 const getAllowedDomains = () => {
   const envVal = process.env.COLLEGE_EMAIL_DOMAINS || process.env.COLLEGE_EMAIL_DOMAIN;
@@ -28,12 +22,10 @@ const getAllowedDomains = () => {
 const isAuthorizedCollegeEmail = (email) => {
   if (!email || typeof email !== 'string') return false;
   const parts = email.toLowerCase().trim().split('@');
-  if (parts.length !== 2) return false;
+  if (parts.length !== 2 || !parts[0]) return false;
   const domain = parts[1];
   const allowed = getAllowedDomains();
-  return allowed.some(
-    (allowedDomain) => domain === allowedDomain || domain.endsWith('.' + allowedDomain)
-  );
+  return allowed.includes(domain);
 };
 
 // Helper to generate JWT token
@@ -52,7 +44,7 @@ const generateToken = (user) => {
 };
 
 // @route   POST /api/auth/register
-// @desc    Register a new user (student, seller, or staff)
+// @desc    Register a new user (student or staff only, @kongu.edu email required)
 // @access  Public
 router.post('/register', async (req, res) => {
   try {
@@ -64,7 +56,6 @@ router.post('/register', async (req, res) => {
       hostelBlock,
       role,
       department,
-      storeName,
     } = req.body;
 
     // Validate required fields
@@ -82,8 +73,16 @@ router.post('/register', async (req, res) => {
       });
     }
 
-    // Role validation (student, seller, staff)
-    const validRoles = ['student', 'seller', 'staff'];
+    // Disallow commercial seller accounts inside campus
+    if (role === 'seller') {
+      return res.status(400).json({
+        success: false,
+        message: 'Commercial seller accounts are not allowed. Only @kongu.edu Students and Faculty/Staff can register.',
+      });
+    }
+
+    // Role validation (only student and staff portals allowed for public registration)
+    const validRoles = ['student', 'staff'];
     const assignedRole = validRoles.includes(role) ? role : 'student';
 
     // Location formatting depending on role
@@ -91,8 +90,6 @@ router.post('/register', async (req, res) => {
     if (!location) {
       if (assignedRole === 'staff') {
         location = department ? `${department.trim()} Dept` : 'Staff Cabin';
-      } else if (assignedRole === 'seller') {
-        location = storeName ? `${storeName.trim()}` : 'Campus Seller';
       } else {
         location = 'Campus Student';
       }
@@ -101,12 +98,12 @@ router.post('/register', async (req, res) => {
     // Check if user already exists
     const normalizedEmail = email.toLowerCase().trim();
 
-    // College Email Domain Restriction & Verification Check
+    // College Email Domain Restriction (@kongu.edu only)
     if (!isAuthorizedCollegeEmail(normalizedEmail)) {
       const allowedExamples = getAllowedDomains().map((d) => `@${d}`).join(', ');
       return res.status(400).json({
         success: false,
-        message: `Registration requires an authorized college email address (e.g., ${allowedExamples}).`,
+        message: `Registration is restricted strictly to official college emails (${allowedExamples} only).`,
       });
     }
 
@@ -122,7 +119,7 @@ router.post('/register', async (req, res) => {
     const salt = await bcrypt.genSalt(10);
     const hashedPassword = await bcrypt.hash(password, salt);
 
-    // Create new user (automatically verified when registered with college domain)
+    // Create new user (automatically verified when registered with @kongu.edu)
     const user = new User({
       name: name.trim(),
       email: normalizedEmail,
@@ -131,7 +128,7 @@ router.post('/register', async (req, res) => {
       role: assignedRole,
       hostelBlock: location,
       department: department ? department.trim() : '',
-      storeName: storeName ? storeName.trim() : '',
+      storeName: '',
       isVerifiedStudent: true,
     });
 
@@ -202,17 +199,18 @@ router.post('/login', async (req, res) => {
       });
     }
 
-    // If a specific login portal was chosen (student, seller, staff), verify role match
+    // If a specific login portal was chosen, verify role match
     if (role && user.role && user.role !== role) {
       const roleNames = {
         student: 'Student',
-        seller: 'Seller',
         staff: 'Faculty / Staff',
+        admin: 'Campus Admin',
+        seller: 'Legacy Seller',
       };
       const portalNames = {
         student: 'Student Login',
-        seller: 'Seller Login',
-        staff: 'Staff Login',
+        staff: 'Faculty / Staff Login',
+        admin: 'Admin Console',
       };
       return res.status(403).json({
         success: false,
